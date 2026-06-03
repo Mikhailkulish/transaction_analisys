@@ -1,0 +1,23 @@
+{
+    "greeting": "Добрый день",
+    "currency_rates": [
+        {
+            "currency": "USD",
+            "rate": "71.5532"
+        },
+        {
+            "currency": "EUR",
+            "rate": "86.2499"
+        }
+    ],
+    "stock_prices": [
+        {
+            "stock": "GAZP",
+            "price": 118.4
+        },
+        {
+            "stock": "FIXR",
+            "price": 0.51
+        }
+    ]
+}
