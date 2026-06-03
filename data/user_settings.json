@@ -1,0 +1,4 @@
+{
+  "user_currencies": ["USD", "EUR"],
+  "user_stocks": ["KMAZ", "MRKS", "GAZP", "FIXR", "RGSS"]
+}
