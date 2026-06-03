@@ -1,13 +1,14 @@
-import os
 import json
-import re
 import logging
-import requests
-import pandas as pd
+import os
+import re
 from datetime import datetime
-from typing import List, Dict, Any
-from pandas import DataFrame
+from typing import Dict, List
+
+import pandas as pd
+import requests
 from dotenv import load_dotenv
+from pandas import DataFrame
 
 # Определяем путь к корню проекта и файлу лога
 current_dir = os.path.dirname(os.path.abspath(__file__))  # папка src
@@ -20,14 +21,14 @@ os.makedirs(os.path.dirname(log_file_path), exist_ok=True)
 # Настройка логгера
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    datefmt='%Y-%m-%d %H:%M:%S',
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[
-        logging.FileHandler(log_file_path, encoding='utf-8'),
-    ]
+        logging.FileHandler(log_file_path, encoding="utf-8"),
+    ],
 )
 
-logger = logging.getLogger('app_logger')
+logger = logging.getLogger("app_logger")
 
 
 def get_time_for_greeting() -> str:
@@ -60,7 +61,8 @@ def get_data_time(date_time: str, date_format: str = "%Y-%m-%d %H:%M:%S") -> Lis
     """Возвращает диапазон дат от начала месяца"""
     try:
         logger.info(
-            f"Функция get_data_time() вызвана с параметрами: date_time='{date_time}', date_format='{date_format}'")
+            f"Функция get_data_time() вызвана с параметрами: date_time='{date_time}', date_format='{date_format}'"
+        )
 
         # Парсим входную дату
         dt = datetime.strptime(date_time, date_format)
@@ -71,10 +73,7 @@ def get_data_time(date_time: str, date_format: str = "%Y-%m-%d %H:%M:%S") -> Lis
         logger.debug(f"Начало месяца: {start_of_month}")
 
         # Формируем результат
-        result = [
-            start_of_month.strftime("%d.%m.%Y %H:%M:%S"),
-            dt.strftime("%d.%m.%Y %H:%M:%S")
-        ]
+        result = [start_of_month.strftime("%d.%m.%Y %H:%M:%S"), dt.strftime("%d.%m.%Y %H:%M:%S")]
 
         logger.info(f"Сформирован диапазон дат: с '{result[0]}' по '{result[1]}'")
 
@@ -88,11 +87,14 @@ def get_data_time(date_time: str, date_format: str = "%Y-%m-%d %H:%M:%S") -> Lis
         logger.error(f"Непредвиденная ошибка в функции get_data_time: {str(e)}", exc_info=True)
         raise
 
+
 def get_path_and_period(path_to_file: str, period_date: list) -> DataFrame:
     """Возвращает DataFrame с данными в диапазоне от начала месяца до текущей даты"""
     try:
         logger.info(
-            f"Функция get_path_and_period() вызвана с параметрами: path_to_file='{path_to_file}', period_date={period_date}")
+            f"Функция get_path_and_period() вызвана с параметрами: "
+            f"path_to_file='{path_to_file}', period_date={period_date}"
+        )
 
         # Проверка существования файла
         if not os.path.exists(path_to_file):
@@ -117,10 +119,7 @@ def get_path_and_period(path_to_file: str, period_date: list) -> DataFrame:
 
         # Фильтрация данных
         logger.info("Применение фильтрации по диапазону дат")
-        filtered_df = df[
-            (df["Дата операции"] >= start_date) &
-            (df["Дата операции"] <= end_date)
-            ]
+        filtered_df = df[(df["Дата операции"] >= start_date) & (df["Дата операции"] <= end_date)]
         logger.info(f"После фильтрации осталось строк: {len(filtered_df)} (было: {len(df)})")
 
         # Сортировка данных
@@ -132,11 +131,15 @@ def get_path_and_period(path_to_file: str, period_date: list) -> DataFrame:
             logger.debug(f"Первая дата в отфильтрованных данных: {sorted_df['Дата операции'].iloc[0]}")
             logger.debug(f"Последняя дата в отфильтрованных данных: {sorted_df['Дата операции'].iloc[-1]}")
             logger.debug(
-                f"Общая сумма операций: {sorted_df['Сумма операции'].sum() if 'Сумма операции' in sorted_df.columns else 'N/A'}")
+                f"Общая сумма операций: "
+                f"{sorted_df['Сумма операции'].sum() if 'Сумма операции' in sorted_df.columns else 'N/A'}"
+            )
         else:
             logger.warning("После фильтрации не осталось ни одной строки данных")
 
-        logger.info(f"Функция get_path_and_period() успешно завершена. Возвращен DataFrame с {len(sorted_df)} строками")
+        logger.info(
+            f"Функция get_path_and_period() успешно завершена. Возвращен DataFrame с {len(sorted_df)} строками"
+        )
 
         return sorted_df
 
@@ -147,7 +150,8 @@ def get_path_and_period(path_to_file: str, period_date: list) -> DataFrame:
     except ValueError as e:
         logger.error(f"Ошибка преобразования даты: {str(e)}. period_date={period_date}")
         raise ValueError(
-            f"Ошибка формата даты в period_date. Ожидается формат '%d.%m.%Y %H:%M:%S', получено: {period_date}")
+            f"Ошибка формата даты в period_date. Ожидается формат '%d.%m.%Y %H:%M:%S', получено: {period_date}"
+        )
 
     except KeyError as e:
         logger.error(f"Ошибка: в Excel файле отсутствует необходимая колонка - {str(e)}")
@@ -184,14 +188,7 @@ def get_card_with_spend(sorted_df: DataFrame) -> list[dict]:
 
         # Выборка необходимых колонок
         logger.info("Выборка необходимых колонок: Номер карты, Сумма операции, Кэшбэк, Сумма операции с округлением")
-        card_sorted = sorted_df[
-            [
-                "Номер карты",
-                "Сумма операции",
-                "Кэшбэк",
-                "Сумма операции с округлением"
-            ]
-        ]
+        card_sorted = sorted_df[["Номер карты", "Сумма операции", "Кэшбэк", "Сумма операции с округлением"]]
         logger.debug(f"Размер выбранного DataFrame: {card_sorted.shape}")
 
         card_spent_transactions = []
@@ -206,7 +203,8 @@ def get_card_with_spend(sorted_df: DataFrame) -> list[dict]:
             # Проверка на отрицательную сумму операции (расход)
             if row["Сумма операции"] < 0:
                 logger.debug(
-                    f"Обработка транзакции #{transaction_count}: сумма операции = {row['Сумма операции']} (расход)")
+                    f"Обработка транзакции #{transaction_count}: сумма операции = {row['Сумма операции']} (расход)"
+                )
 
                 # Получаем последние цифры карты (удаляем звездочки)
                 last_digits = str(row["Номер карты"]).replace("*", "")
@@ -217,17 +215,14 @@ def get_card_with_spend(sorted_df: DataFrame) -> list[dict]:
                 logger.debug(f"  Сумма с округлением: {total_spent}")
                 logger.debug(f"  Кэшбэк: {cashback}")
 
-                row_dict = {
-                    "last_digits": last_digits,
-                    "total_spent": total_spent,
-                    "cashback": cashback
-                }
+                row_dict = {"last_digits": last_digits, "total_spent": total_spent, "cashback": cashback}
                 card_spent_transactions.append(row_dict)
                 processed_cards.add(last_digits)
 
             else:
                 logger.debug(
-                    f"Пропуск транзакции #{transaction_count}: сумма операции = {row['Сумма операции']} (не расход)")
+                    f"Пропуск транзакции #{transaction_count}: сумма операции = {row['Сумма операции']} (не расход)"
+                )
 
         # Логируем результаты обработки
         logger.info(f"Обработано всего транзакций: {transaction_count}")
@@ -252,7 +247,9 @@ def get_card_with_spend(sorted_df: DataFrame) -> list[dict]:
             logger.warning("Не найдено ни одной расходной транзакции")
 
         logger.info(
-            f"Функция get_card_with_spend() успешно завершена. Возвращен список из {len(card_spent_transactions)} транзакций")
+            f"Функция get_card_with_spend() успешно завершена."
+            f"Возвращен список из {len(card_spent_transactions)} транзакций"
+        )
 
         return card_spent_transactions
 
@@ -263,6 +260,7 @@ def get_card_with_spend(sorted_df: DataFrame) -> list[dict]:
     except Exception as e:
         logger.error(f"Непредвиденная ошибка в функции get_card_with_spend: {str(e)}", exc_info=True)
         raise
+
 
 def get_top_transactions(sorted_df: DataFrame, get_top: int) -> list[dict]:
     """Возвращает данные по топ-транзакциям"""
@@ -288,7 +286,9 @@ def get_top_transactions(sorted_df: DataFrame, get_top: int) -> list[dict]:
         logger.info("Сортировка DataFrame по сумме операции (по убыванию)")
         sorted_pay_df = sorted_df.sort_values(by="Сумма операции", ascending=False)
         logger.debug(
-            f"Первые 3 суммы после сортировки: {sorted_pay_df['Сумма операции'].head(3).tolist() if len(sorted_pay_df) > 0 else 'N/A'}")
+            f"Первые 3 суммы после сортировки:"
+            f"{sorted_pay_df['Сумма операции'].head(3).tolist() if len(sorted_pay_df) > 0 else 'N/A'}"
+        )
 
         # Выбор топ-N транзакций
         logger.info(f"Выбор топ-{get_top} транзакций")
@@ -297,14 +297,7 @@ def get_top_transactions(sorted_df: DataFrame, get_top: int) -> list[dict]:
 
         # Выборка необходимых колонок
         logger.info("Выборка необходимых колонок: Дата платежа, Сумма операции, Категория, Описание")
-        top_transactions_sorted = top_transactions[
-            [
-                "Дата платежа",
-                "Сумма операции",
-                "Категория",
-                "Описание"
-            ]
-        ]
+        top_transactions_sorted = top_transactions[["Дата платежа", "Сумма операции", "Категория", "Описание"]]
         logger.debug(f"Размер выбранного DataFrame: {top_transactions_sorted.shape}")
 
         top_pay_transactions = []
@@ -316,28 +309,29 @@ def get_top_transactions(sorted_df: DataFrame, get_top: int) -> list[dict]:
             transaction_count += 1
 
             # Преобразование даты в строку, если это datetime объект
-            date_value = row['Дата платежа']
-            if hasattr(date_value, 'strftime'):
+            date_value = row["Дата платежа"]
+            if hasattr(date_value, "strftime"):
                 date_str = date_value.strftime("%Y-%m-%d %H:%M:%S")
             else:
                 date_str = str(date_value)
 
-            amount = row['Сумма операции']
-            category = row['Категория']
-            description = row['Описание']
+            amount = row["Сумма операции"]
+            category = row["Категория"]
+            description = row["Описание"]
 
             logger.debug(f"Транзакция #{transaction_count}:")
             logger.debug(f"  Дата: {date_str}")
             logger.debug(f"  Сумма: {amount} ₽")
             logger.debug(f"  Категория: {category}")
             logger.debug(
-                f"  Описание: {description[:50] if len(description) > 50 else description}")  # Обрезаем длинное описание
+                f"  Описание: {description[:50] if len(description) > 50 else description}"
+            )  # Обрезаем длинное описание
 
             transaction = {
                 "date": date_str,
                 "amount": str(amount),
                 "category": str(category),
-                "description": str(description)
+                "description": str(description),
             }
             top_pay_transactions.append(transaction)
 
@@ -346,17 +340,18 @@ def get_top_transactions(sorted_df: DataFrame, get_top: int) -> list[dict]:
 
         if top_pay_transactions:
             # Логируем общую сумму топ-транзакций
-            total_amount = sum(float(t['amount']) for t in top_pay_transactions)
+            total_amount = sum(float(t["amount"]) for t in top_pay_transactions)
             logger.info(f"Общая сумма топ-{len(top_pay_transactions)} транзакций: {total_amount:.2f} ₽")
 
             # Логируем максимальную и минимальную сумму в топе
-            amounts = [float(t['amount']) for t in top_pay_transactions]
+            amounts = [float(t["amount"]) for t in top_pay_transactions]
             logger.info(f"Максимальная сумма в топе: {max(amounts):.2f} ₽")
             logger.info(f"Минимальная сумма в топе: {min(amounts):.2f} ₽")
 
             # Логируем категории топ-транзакций
-            categories = [t['category'] for t in top_pay_transactions]
+            categories = [t["category"] for t in top_pay_transactions]
             from collections import Counter
+
             category_counts = Counter(categories)
             logger.info("Распределение по категориям в топе:")
             for cat, count in category_counts.most_common():
@@ -365,7 +360,9 @@ def get_top_transactions(sorted_df: DataFrame, get_top: int) -> list[dict]:
             logger.warning("Не удалось сформировать ни одной топ-транзакции")
 
         logger.info(
-            f"Функция get_top_transactions() успешно завершена. Возвращен список из {len(top_pay_transactions)} транзакций")
+            f"Функция get_top_transactions() успешно завершена."
+            f"Возвращен список из {len(top_pay_transactions)} транзакций"
+        )
 
         return top_pay_transactions
 
@@ -389,7 +386,7 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
     try:
         # Используем path_to_json или значение из переменной окружения
         if path_to_json is None:
-            path_to_json = os.getenv('CURRENCY_JSON_PATH')
+            path_to_json = os.getenv("CURRENCY_JSON_PATH")
 
         if not path_to_json:
             raise ValueError("Путь к JSON файлу не указан")
@@ -407,7 +404,7 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
         try:
             with open(path_to_json, "r", encoding="utf-8") as file:
                 data = json.load(file)
-                user_currencies = data.get('user_currencies', [])
+                user_currencies = data.get("user_currencies", [])
                 logger.info(f"Загружен список валют пользователя: {user_currencies}")
 
                 if not user_currencies:
@@ -419,8 +416,8 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
             raise ValueError(f"Неверный формат JSON в файле: {path_to_json}")
 
         # URL для получения курсов (из .env или значение по умолчанию)
-        cbr_url = os.getenv('CBR_API_URL', 'https://www.cbr.ru/scripts/XML_daily.asp')
-        timeout = int(os.getenv('REQUEST_TIMEOUT', '10'))
+        cbr_url = os.getenv("CBR_API_URL", "https://www.cbr.ru/scripts/XML_daily.asp")
+        timeout = int(os.getenv("REQUEST_TIMEOUT", "10"))
 
         logger.info(f"Отправка запроса к ЦБ РФ: {cbr_url}")
 
@@ -444,7 +441,7 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
             xml_content = response.text
 
             # Ищем все блоки валют в XML
-            valute_pattern = r'<Valute[^>]*>(.*?)</Valute>'
+            valute_pattern = r"<Valute[^>]*>(.*?)</Valute>"
             valute_blocks = re.findall(valute_pattern, xml_content, re.DOTALL)
             logger.info(f"Найдено блоков с валютами в XML: {len(valute_blocks)}")
 
@@ -453,16 +450,16 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
 
             for block in valute_blocks:
                 # Извлекаем код валюты
-                charcode_match = re.search(r'<CharCode>(.*?)</CharCode>', block)
+                charcode_match = re.search(r"<CharCode>(.*?)</CharCode>", block)
                 # Извлекаем номинал
-                nominal_match = re.search(r'<Nominal>(.*?)</Nominal>', block)
+                nominal_match = re.search(r"<Nominal>(.*?)</Nominal>", block)
                 # Извлекаем курс
-                value_match = re.search(r'<Value>(.*?)</Value>', block)
+                value_match = re.search(r"<Value>(.*?)</Value>", block)
 
                 if charcode_match and nominal_match and value_match:
                     currency_code = charcode_match.group(1)
                     nominal = int(nominal_match.group(1))
-                    value = value_match.group(1).replace(',', '.')
+                    value = value_match.group(1).replace(",", ".")
                     rate_value = float(value)
 
                     # Рассчитываем курс за 1 единицу валюты
@@ -471,10 +468,7 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
 
                     # Проверяем, нужна ли эта валюта пользователю
                     if currency_code in user_currencies:
-                        currency_rates.append({
-                            "currency": currency_code,
-                            "rate": str(rate_per_one)
-                        })
+                        currency_rates.append({"currency": currency_code, "rate": str(rate_per_one)})
                         matched_currencies += 1
                         logger.info(f"Добавлена валюта пользователя: {currency_code} = {rate_per_one} ₽")
 
@@ -482,7 +476,7 @@ def get_currency(path_to_json: str = None) -> List[Dict[str, str]]:
             logger.info(f"Найдено валют пользователя: {matched_currencies} из {len(user_currencies)}")
 
             # Проверяем, все ли валюты пользователя найдены
-            found_currencies = [item['currency'] for item in currency_rates]
+            found_currencies = [item["currency"] for item in currency_rates]
             missing_currencies = [cur for cur in user_currencies if cur not in found_currencies]
 
             if missing_currencies:
@@ -518,7 +512,7 @@ def get_stock(path_to_json: str = None) -> list[dict]:
     try:
         # Используем path_to_json или значение из переменной окружения
         if path_to_json is None:
-            path_to_json = os.getenv('STOCK_JSON_PATH')
+            path_to_json = os.getenv("STOCK_JSON_PATH")
 
         if not path_to_json:
             raise ValueError("Путь к JSON файлу не указан")
@@ -538,7 +532,7 @@ def get_stock(path_to_json: str = None) -> list[dict]:
         try:
             with open(path_to_json, "r", encoding="utf-8") as file:
                 data = json.load(file)
-                stocks = data.get('user_stocks', [])
+                stocks = data.get("user_stocks", [])
                 logger.info(f"Загружен список акций пользователя: {stocks}")
 
                 if not stocks:
@@ -552,8 +546,8 @@ def get_stock(path_to_json: str = None) -> list[dict]:
         logger.info(f"Начинаем обработку {len(stocks)} акций")
 
         # Получаем настройки из .env
-        moex_base_url = os.getenv('MOEX_API_URL', 'https://iss.moex.com/iss/engines/stock/markets/shares/securities')
-        request_timeout = int(os.getenv('REQUEST_TIMEOUT', '10'))
+        moex_base_url = os.getenv("MOEX_API_URL", "https://iss.moex.com/iss/engines/stock/markets/shares/securities")
+        request_timeout = int(os.getenv("REQUEST_TIMEOUT", "10"))
 
         successful_requests = 0
         failed_requests = 0
@@ -577,16 +571,16 @@ def get_stock(path_to_json: str = None) -> list[dict]:
 
                     # Данные находятся в блоке 'marketdata'
                     logger.debug(f"Поиск данных в блоке 'marketdata' для {stock}")
-                    if 'marketdata' in result and 'data' in result['marketdata']:
-                        if result['marketdata']['data'] and len(result['marketdata']['data']) > 0:
+                    if "marketdata" in result and "data" in result["marketdata"]:
+                        if result["marketdata"]["data"] and len(result["marketdata"]["data"]) > 0:
                             # Получаем список колонок из metadata
-                            columns = list(result['marketdata']['metadata'].keys())
-                            data_row = result['marketdata']['data'][0]
+                            columns = list(result["marketdata"]["metadata"].keys())
+                            data_row = result["marketdata"]["data"][0]
                             logger.debug(f"Доступные колонки для {stock}: {columns}")
                             logger.debug(f"Данные для {stock}: {data_row}")
 
                             # Ищем цену последней сделки (LAST) или текущую цену (CURRENTPRICE)
-                            for col_name in ['LAST', 'CURRENTPRICE', 'OPEN']:
+                            for col_name in ["LAST", "CURRENTPRICE", "OPEN"]:
                                 if col_name in columns:
                                     idx_col = columns.index(col_name)
                                     if idx_col < len(data_row) and data_row[idx_col] is not None:
@@ -596,7 +590,8 @@ def get_stock(path_to_json: str = None) -> list[dict]:
 
                             if price is None:
                                 logger.warning(
-                                    f"Не найдена цена в доступных колонках для {stock}. Доступные колонки: {columns}")
+                                    f"Не найдена цена в доступных колонках для {stock}. Доступные колонки: {columns}"
+                                )
                         else:
                             logger.warning(f"Блок 'data' пуст для {stock}. Возможно, торги по акции не идут")
                     else:
@@ -604,10 +599,7 @@ def get_stock(path_to_json: str = None) -> list[dict]:
                         logger.debug(f"Доступные блоки в ответе: {list(result.keys())}")
 
                     if price is not None:
-                        stock_prices.append({
-                            "stock": stock,
-                            "price": round(float(price), 2)
-                        })
+                        stock_prices.append({"stock": stock, "price": round(float(price), 2)})
                         successful_requests += 1
                         logger.info(f"Акция {stock}: цена = {round(float(price), 2)} ₽")
                     else:

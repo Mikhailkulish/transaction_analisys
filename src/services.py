@@ -1,6 +1,8 @@
 import json
 import os
+
 import pandas as pd
+
 from utils import logger
 
 
@@ -8,7 +10,7 @@ def anylize_cashback(file_path: str, year: int, month: int) -> str:
     """Анализирует выгодные категории повышенного кэшбэка"""
     try:
         logger.info("=" * 60)
-        logger.info(f"Функция anylize_cashback() вызвана")
+        logger.info("Функция anylize_cashback() вызвана")
         logger.info(f"Параметры: file_path='{file_path}', year={year}, month={month}")
 
         # Проверка существования файла
@@ -26,11 +28,11 @@ def anylize_cashback(file_path: str, year: int, month: int) -> str:
 
         # Фильтрация по году и месяцу
         filtered_data = df[
-            (df["Дата операции"].dt.year == year) &
-            (df["Дата операции"].dt.month == month) &
-            (df["Кэшбэк"] > 0) &
-            (df["Сумма платежа"] < 0)
-            ]
+            (df["Дата операции"].dt.year == year)
+            & (df["Дата операции"].dt.month == month)
+            & (df["Кэшбэк"] > 0)
+            & (df["Сумма платежа"] < 0)
+        ]
         logger.info(f"После фильтрации осталось строк: {len(filtered_data)}")
 
         if filtered_data.empty:
@@ -38,7 +40,7 @@ def anylize_cashback(file_path: str, year: int, month: int) -> str:
             return json.dumps({}, ensure_ascii=False, indent=4)
 
         # Группировка и расчет
-        expenses_by_category = filtered_data.groupby('Категория')["Сумма платежа"].sum().abs()
+        expenses_by_category = filtered_data.groupby("Категория")["Сумма платежа"].sum().abs()
         cashback_by_category = (expenses_by_category // 100).astype(int)
 
         # Логируем результаты

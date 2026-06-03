@@ -1,15 +1,17 @@
 import json
 import os
-from typing import Dict, Any
+from typing import Any, Dict
+
 from utils import (
-    get_time_for_greeting,
-    get_data_time, get_path_and_period,
     get_card_with_spend,
-    get_top_transactions,
     get_currency,
-    get_stock
+    get_data_time,
+    get_path_and_period,
+    get_stock,
+    get_time_for_greeting,
+    get_top_transactions,
+    logger,
 )
-from utils import logger
 
 
 def main_info(date_time: str) -> Dict[str, Any]:
@@ -65,7 +67,7 @@ def main_info(date_time: str) -> Dict[str, Any]:
             "cards": card,
             "top_transactions": top_transactions,
             "currency_rates": currency_rates,
-            "stock_prices": stock_prices
+            "stock_prices": stock_prices,
         }
 
         json_data = json.dumps(data, ensure_ascii=False, indent=4)

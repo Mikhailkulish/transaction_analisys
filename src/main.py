@@ -1,14 +1,11 @@
-import os
-import sys
 import json
-from typing import Dict, Any
+import os
 from datetime import datetime
 import pandas as pd
-
 from reports import spending_by_category
 from services import anylize_cashback
-from views import main_info
 from utils import logger
+from views import main_info
 
 
 def main():
@@ -149,7 +146,7 @@ def main():
                     print(result_df.head(10).to_string(index=False))
 
                     # Статистика
-                    total = result_df['Сумма операции'].sum()
+                    total = result_df["Сумма операции"].sum()
                     print("-" * 60)
                     print(f"Общая сумма трат: {total:.2f} ₽")
                     print(f"Количество операций: {len(result_df)}")

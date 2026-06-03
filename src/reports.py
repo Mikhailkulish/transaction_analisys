@@ -1,6 +1,8 @@
-import pandas as pd
-from datetime import datetime
 import os
+from datetime import datetime
+
+import pandas as pd
+
 from utils import logger
 
 
@@ -41,13 +43,13 @@ def save_report(filename=None):
                 # Сохраняем результат в файл, если это непустой DataFrame
                 if isinstance(result_df, pd.DataFrame) and not result_df.empty:
                     logger.info(f"Сохранение отчета в файл: {file_path}")
-                    result_df.to_csv(file_path, index=False, encoding='utf-8')
+                    result_df.to_csv(file_path, index=False, encoding="utf-8")
                     logger.info(f"Отчет успешно сохранен. Размер файла: {os.path.getsize(file_path)} байт")
                     logger.info(f"Сохранено строк: {len(result_df)}")
                     print(f"Отчет сохранен в файл: {file_path}")
                 else:
                     if result_df.empty:
-                        logger.warning(f"DataFrame пуст, отчет не сохранен")
+                        logger.warning("DataFrame пуст, отчет не сохранен")
                     else:
                         logger.warning(f"Результат не является DataFrame (тип: {type(result_df)}), отчет не сохранен")
 
@@ -55,7 +57,9 @@ def save_report(filename=None):
                 return result_df
 
             except Exception as e:
-                logger.error(f"Ошибка в декораторе save_report при выполнении {func.__name__}: {str(e)}", exc_info=True)
+                logger.error(
+                    f"Ошибка в декораторе save_report при выполнении {func.__name__}: {str(e)}", exc_info=True
+                )
                 raise
 
         return wrapper
@@ -68,7 +72,7 @@ def spending_by_category(category: str, date: str = None):
     """Возвращает траты по категориям за последние 3 месяца от переданной даты"""
     try:
         logger.info("=" * 60)
-        logger.info(f"Функция spending_by_category() вызвана")
+        logger.info("Функция spending_by_category() вызвана")
         logger.info(f"Параметры: category='{category}', date={date}")
 
         # Определяем пути к файлу
@@ -93,14 +97,14 @@ def spending_by_category(category: str, date: str = None):
 
         # Преобразуем даты
         logger.info("Преобразование колонки 'Дата платежа' в формат datetime")
-        df['Дата платежа'] = pd.to_datetime(df['Дата платежа'], format='%d.%m.%Y', errors='coerce')
+        df["Дата платежа"] = pd.to_datetime(df["Дата платежа"], format="%d.%m.%Y", errors="coerce")
 
         # Проверяем количество некорректных дат
-        invalid_dates = df['Дата платежа'].isna().sum()
+        invalid_dates = df["Дата платежа"].isna().sum()
         if invalid_dates > 0:
             logger.warning(f"Обнаружено {invalid_dates} строк с некорректными датами, они будут исключены")
 
-        df = df.dropna(subset=['Дата платежа'])
+        df = df.dropna(subset=["Дата платежа"])
         logger.info(f"После удаления некорректных дат осталось строк: {len(df)}")
         logger.debug(f"Диапазон дат в данных: с {df['Дата платежа'].min()} по {df['Дата платежа'].max()}")
 
@@ -117,26 +121,24 @@ def spending_by_category(category: str, date: str = None):
         logger.info(f"Период анализа: с {start_date.strftime('%Y-%m-%d')} по {end_date.strftime('%Y-%m-%d')}")
 
         # Проверяем, есть ли данные за указанный период
-        date_mask = (df['Дата платежа'] >= start_date) & (df['Дата платежа'] <= end_date)
+        date_mask = (df["Дата платежа"] >= start_date) & (df["Дата платежа"] <= end_date)
         available_dates = df[date_mask]
         logger.info(f"За период найдено строк: {len(available_dates)}")
 
         # Фильтруем по категории и дате
         logger.info(f"Фильтрация по категории: '{category}'")
-        mask = (df['Категория'] == category) & \
-               (df['Дата платежа'] >= start_date) & \
-               (df['Дата платежа'] <= end_date)
+        mask = (df["Категория"] == category) & (df["Дата платежа"] >= start_date) & (df["Дата платежа"] <= end_date)
 
         result = df[mask].copy()
         logger.info(f"После фильтрации по категории '{category}' осталось строк: {len(result)}")
 
         # Сортируем по дате (от новых к старым)
-        result = result.sort_values('Дата платежа', ascending=False)
-        logger.debug(f"Данные отсортированы по дате (убывание)")
+        result = result.sort_values("Дата платежа", ascending=False)
+        logger.debug("Данные отсортированы по дате (убывание)")
 
         # Выводим статистику
         if not result.empty:
-            total = result['Сумма операции'].sum()
+            total = result["Сумма операции"].sum()
             logger.info(f"Статистика по категории '{category}':")
             logger.info(f"  Общая сумма трат: {total:.2f} ₽")
             logger.info(f"  Количество операций: {len(result)}")
@@ -153,7 +155,9 @@ def spending_by_category(category: str, date: str = None):
 
         # Логируем информацию о возвращаемом DataFrame
         logger.info(
-            f"Функция spending_by_category() возвращает DataFrame с {len(result)} строками и {len(result.columns)} колонками")
+            f"Функция spending_by_category() возвращает DataFrame с "
+            f"{len(result)} строками и {len(result.columns)} колонками"
+        )
         logger.info("=" * 60)
 
         return result
